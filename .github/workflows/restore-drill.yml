@@ -120,6 +120,14 @@ jobs:
             done
             exit 0'
 
+      - name: Speed check (read-only)
+        # Why a page is slow: the machine (CPU, memory, swap paging), each app container's CPU and
+        # memory now, the slowest API requests of the last 48 hours from the backend's own request
+        # log (record ids hidden, no query strings) and database table scans. Nothing is changed.
+        continue-on-error: true
+        run: |
+          ssh -i ~/.ssh/deploy_key -o ConnectTimeout=30 root@91.98.151.10 'bash -s' < scripts/backup/speed-check.sh
+
       - name: Start the app again (only when restart_app)
         # Outage recovery (owner approved 2026-10-08): start the newest stopped app containers and
         # point Traefik at them — the same script the deploy uses (scripts/deploy/recover-app.sh).

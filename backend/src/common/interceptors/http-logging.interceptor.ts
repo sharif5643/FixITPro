@@ -14,7 +14,12 @@ interface AuthUser {
  *
  * Logs:  timestamp, method, path, status, latency (ms), userId, tenantId, branchId.
  * Never logs: request bodies, cookies, Authorization headers, or any token values.
+ *
+ * Production logs only warnings and errors, so a slow request (over SLOW_MS) is also logged as a
+ * warning with the same fields: the speed check can then find the pages people wait on.
  */
+const SLOW_MS = 1500;
+
 @Injectable()
 export class HttpLoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger('HTTP');
@@ -26,18 +31,19 @@ export class HttpLoggingInterceptor implements NestInterceptor {
 
     const finish = (status: number) => {
       const user = req.user;
-      this.logger.log(
-        JSON.stringify({
+      const ms = Date.now() - t0;
+      const line = JSON.stringify({
           ts:       new Date().toISOString(),
           method,
           path:     url,
           status,
-          ms:       Date.now() - t0,
+          ms,
           uid:      user?.id       ?? null,
           tenantId: user?.tenantId ?? null,
           branchId: user?.branchId ?? null,
-        }),
-      );
+        });
+      if (ms >= SLOW_MS) this.logger.warn(`slow ${line}`);
+      else this.logger.log(line);
     };
 
     return next.handle().pipe(
