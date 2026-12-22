@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { probePath } from '@/lib/scan-path'
 
 // CHB-01: routes accessible without an access_token cookie
 const PUBLIC_PATHS = [
@@ -39,6 +40,10 @@ function isJwtExpired(token: string): boolean {
 export function middleware(request: NextRequest) {
   const token = request.cookies.get('access_token')?.value
   const { pathname } = request.nextUrl
+
+  // A bot looking for holes (/wp-login.php, /.env…): hand it to FixIT Guard on the API
+  const probe = probePath(pathname)
+  if (probe) return NextResponse.redirect(new URL(probe, request.url), 307)
 
   const isPublic =
     PUBLIC_EXACT.includes(pathname) ||

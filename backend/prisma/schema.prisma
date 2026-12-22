@@ -2452,3 +2452,55 @@ model RepairExtraCost {
   @@index([repairId])
   @@index([createdAt])
 }
+
+/// FixIT Guard: an address (or a /24 network) that attacked the site — its stair-step level and
+/// how long it is (or, in watch mode, would be) blocked. A quiet week starts it from the bottom.
+model GuardIp {
+  ip            String    @id
+  isNetwork     Boolean   @default(false)
+  level         Int       @default(0)
+  lastOffenseAt DateTime
+  lastReason    String
+  lastPath      String?
+  blockedUntil  DateTime?
+  enforced      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  @@index([blockedUntil])
+  @@index([lastOffenseAt])
+}
+
+/// FixIT Guard: each time an address crossed a line, and what was done (blocked, would be
+/// blocked in watch mode, spared because a shop uses it, unblocked by an admin)
+model GuardEvent {
+  id        String    @id @default(cuid())
+  ip        String
+  reason    String
+  path      String?
+  action    String
+  level     Int       @default(0)
+  until     DateTime?
+  tenantId  String?
+  actorId   String?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([ip, createdAt])
+}
+
+/// FixIT Guard: addresses a signed-in shop used in the last 30 days; never blocked outright
+model GuardShopIp {
+  ip         String   @id
+  tenantId   String?
+  lastSeenAt DateTime
+
+  @@index([lastSeenAt])
+}
+
+/// FixIT Guard: OFF, WATCH (note only) or ENFORCE (block). No row means WATCH.
+model GuardSetting {
+  id        Int      @id @default(1)
+  mode      String   @default("WATCH")
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}

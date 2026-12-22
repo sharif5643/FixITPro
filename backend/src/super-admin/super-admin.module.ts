@@ -19,9 +19,11 @@ import { AuditLogModule } from '../audit-log/audit-log.module';
 import { PlanLimitsModule } from '../plan-limits/plan-limits.module';
 import { SuperAdminAuditInterceptor } from './super-admin-audit.interceptor';
 import { ShopActivityModule } from '../shop-activity/shop-activity.module';
+import { GuardModule } from '../guard/guard.module';
+import { GuardController } from './guard/guard.controller';
 
 @Module({
-  imports: [AuditLogModule, PlanLimitsModule, ShopActivityModule],
+  imports: [AuditLogModule, PlanLimitsModule, ShopActivityModule, GuardModule],
   controllers: [
     TenantsController,
     PaymentsController,
@@ -31,6 +33,7 @@ import { ShopActivityModule } from '../shop-activity/shop-activity.module';
     AuditLogsController,
     SettingsController,
     DataRepairController,
+    GuardController,
   ],
   providers: [
     SuperAdminAuditInterceptor,
