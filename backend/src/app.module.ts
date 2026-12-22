@@ -18,6 +18,7 @@ import { RepairsModule } from './repairs/repairs.module';
 import { FormalDocumentsModule } from './formal-documents/formal-documents.module';
 import { TaxInvoicesModule } from './tax-invoices/tax-invoices.module';
 import { ShopActivityModule } from './shop-activity/shop-activity.module';
+import { GuardModule } from './guard/guard.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { ReportsModule } from './reports/reports.module';
 import { SettingsModule } from './settings/settings.module';
@@ -107,6 +108,7 @@ import { OwnerHubModule } from './owner-hub/owner-hub.module';
     FormalDocumentsModule,
     TaxInvoicesModule,
     ShopActivityModule,
+    GuardModule,
     ShiftsModule,
     ReportsModule,
     OwnerHubModule,

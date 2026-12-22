@@ -71,8 +71,8 @@ describe('Req 1 — SUPER_ADMIN access control', () => {
 // ── 2. Navigation — all 12 menu items ─────────────────────────────────────────
 
 describe('Req 2 — Sidebar contains all menu items', () => {
-  it('SA_NAV_ITEMS has exactly 14 items', () => {
-    expect(SA_NAV_ITEMS).toHaveLength(14)
+  it('SA_NAV_ITEMS has exactly 15 items', () => {
+    expect(SA_NAV_ITEMS).toHaveLength(15)
   })
 
   it('Dashboard is included', () => {
@@ -359,8 +359,8 @@ describe('Req 8 — All Super Admin V2 routes are defined', () => {
   const saDir = path.join(__dirname, '../app/super-admin')
   const ALL_SA_ROUTES = ['/super-admin', ...walkPages(saDir).map((r) => `/super-admin/${r}`)]
 
-  it('has 15 total Super Admin routes', () => {
-    expect(ALL_SA_ROUTES).toHaveLength(15)
+  it('has 16 total Super Admin routes', () => {
+    expect(ALL_SA_ROUTES).toHaveLength(16)
   })
 
   it('dashboard route exists', () => {
