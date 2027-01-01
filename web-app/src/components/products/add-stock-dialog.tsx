@@ -78,6 +78,8 @@ export function AddStockDialog({
 
   // Active product being added — propProduct takes precedence
   const activeProduct = propProduct ?? pickedProduct
+  // A cost is shown only to people allowed to see it; 0 then means "never entered"
+  const noCost = activeProduct?.costPrice != null && !(Number(activeProduct.costPrice) > 0)
   const bySerial = !!activeProduct?.hasSerial
   const serialList = imeiText.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean)
   useEffect(() => {
@@ -473,14 +475,21 @@ export function AddStockDialog({
             <div>
               <Label htmlFor="add-unit-cost">
                 ราคาที่ซื้อมา / ชิ้น{' '}
-                <span className="text-muted-foreground font-normal text-xs">(ไม่บังคับ)</span>
+                {noCost
+                  ? <span className="text-amber-600 dark:text-amber-400 font-semibold text-xs">(ควรใส่)</span>
+                  : <span className="text-muted-foreground font-normal text-xs">(ไม่บังคับ)</span>}
               </Label>
+              {noCost && !(Number(unitCost) > 0) && (
+                <p className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                  สินค้านี้ยังไม่มีต้นทุน ถ้าไม่ใส่ ตอนขายกำไรจะนับเต็มราคา — ใส่ราคาที่ซื้อมา แล้วระบบจะใช้เป็นทุนของสินค้านี้
+                </p>
+              )}
               <Input
                 id="add-unit-cost"
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder={`ทุนตอนนี้ ${Number(activeProduct.costPrice).toLocaleString('th-TH')} บาท`}
+                placeholder={noCost ? 'ราคาที่ซื้อมาต่อชิ้น' : `ทุนตอนนี้ ${Number(activeProduct.costPrice).toLocaleString('th-TH')} บาท`}
                 value={unitCost}
                 onChange={(e) => setUnitCost(e.target.value)}
                 className="mt-1"

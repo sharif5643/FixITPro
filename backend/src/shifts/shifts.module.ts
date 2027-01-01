@@ -7,9 +7,10 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { ExpensesModule } from '../expenses/expenses.module';
 import { AccountingModule } from '../accounting/accounting.module';
 import { JournalModule } from '../journal/journal.module';
+import { LineMessagingModule } from '../line-messaging/line-messaging.module';
 
 @Module({
-  imports:     [CarrierWalletModule, AuditLogModule, NotificationsModule, ExpensesModule, AccountingModule, JournalModule],
+  imports:     [CarrierWalletModule, AuditLogModule, NotificationsModule, ExpensesModule, AccountingModule, JournalModule, LineMessagingModule],
   controllers: [ShiftsController],
   providers:   [ShiftsService],
   exports:     [ShiftsService],

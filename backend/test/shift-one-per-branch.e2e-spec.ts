@@ -11,6 +11,7 @@ import { createTestApp } from './helpers/app.helper';
 import { loginAs, authGet, authPost } from './helpers/auth.helper';
 import { CREDS, IDS, seedTestData, testPrisma } from './helpers/seed.helper';
 import { ShiftsService } from '../src/shifts/shifts.service';
+import { LineMessagingService } from '../src/line-messaging/line-messaging.service';
 
 describe('Shifts: one open shift per branch (e2e)', () => {
   let app: INestApplication;
@@ -118,8 +119,21 @@ describe('Shifts: one open shift per branch (e2e)', () => {
     const bobShift = (await authGet(app, '/api/v1/shifts/current', bob).expect(200)).body.id;
     await prisma.shift.update({ where: { id: bobShift }, data: { openedAt: new Date(Date.now() - 30 * 3600_000) } });
     const svc = app.get(ShiftsService);
-    await svc.notifyLongOpenShifts();
-    await svc.notifyLongOpenShifts();
+    // the owner linked LINE: the reminder reaches their chat too, once like the bell
+    const owner = await prisma.user.findUniqueOrThrow({ where: { email: CREDS.ownerA.email }, select: { id: true, lineChatId: true } });
+    await prisma.user.update({ where: { id: owner.id }, data: { lineChatId: 'U-e2e-owner-line' } });
+    const push = jest.spyOn(app.get(LineMessagingService), 'pushCentral').mockResolvedValue(true);
+    try {
+      await svc.notifyLongOpenShifts();
+      await svc.notifyLongOpenShifts();
+      const toOwner = push.mock.calls.filter(([to]) => to === 'U-e2e-owner-line');
+      expect(toOwner).toHaveLength(1);
+      expect(toOwner[0][1]).toContain('30 ชั่วโมง');
+      expect(toOwner[0][1]).toContain('/shifts');
+    } finally {
+      push.mockRestore();
+      await prisma.user.update({ where: { id: owner.id }, data: { lineChatId: owner.lineChatId } });
+    }
     const told = await prisma.notification.findMany({ where: { type: 'SHIFT_LONG_OPEN', entityId: bobShift } });
     expect(told).toHaveLength(1);
     expect(told[0]).toMatchObject({ tenantId: IDS.tenantA, branchId });
