@@ -931,4 +931,38 @@ SELECT to_regclass('"WithholdingTax"') IS NOT NULL AS wht_table_exists,
   CASE WHEN to_regclass('"WithholdingTax"') IS NOT NULL THEN
     (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM "WithholdingTax" WHERE "cancelledAt" IS NULL', false, true, '')))[1]::text::int END AS wht_active;
 
+\echo '--- 36. FixIT Guard: is it watching, who would it block, would any shop be hit? (tables may not exist before the migration) ---'
+\echo '36a. Mode (no row = WATCH), shop addresses it knows (30 days), and when it last saw a shop'
+SELECT to_regclass('"GuardSetting"') IS NOT NULL AS guard_tables,
+  CASE WHEN to_regclass('"GuardSetting"') IS NOT NULL THEN
+    coalesce((xpath('/row/m/text()', query_to_xml('SELECT mode AS m FROM "GuardSetting" WHERE id = 1', false, true, '')))[1]::text, 'WATCH (no row)') END AS mode,
+  CASE WHEN to_regclass('"GuardShopIp"') IS NOT NULL THEN
+    (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM "GuardShopIp" WHERE "lastSeenAt" > now() - interval ''30 days''', false, true, '')))[1]::text::int END AS shop_ips_30d,
+  CASE WHEN to_regclass('"GuardShopIp"') IS NOT NULL THEN
+    (xpath('/row/c/text()', query_to_xml('SELECT count(DISTINCT "tenantId") AS c FROM "GuardShopIp" WHERE "lastSeenAt" > now() - interval ''30 days''', false, true, '')))[1]::text::int END AS shops_seen_30d,
+  CASE WHEN to_regclass('"GuardShopIp"') IS NOT NULL THEN
+    (xpath('/row/t/text()', query_to_xml('SELECT max("lastSeenAt") AS t FROM "GuardShopIp"', false, true, '')))[1]::text END AS last_shop_seen_utc;
+SELECT to_regclass('"GuardEvent"') IS NOT NULL AS has_guard \gset
+\if :has_guard
+\echo '36b. Events per day and action, last 10 days (Bangkok)'
+SELECT ("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok')::date AS day, action, reason, count(*) AS n, count(DISTINCT ip) AS addresses
+FROM "GuardEvent" WHERE "createdAt" > now() - interval '10 days' GROUP BY 1, 2, 3 ORDER BY 1 DESC, 2, 3;
+\echo '36c. Would block / blocked, last 7 days: address, step, why, path, how many times (attacker addresses; shop addresses are never listed here)'
+SELECT e.ip, max(e.level) AS top_step, string_agg(DISTINCT e.reason, ',') AS why, max(left(e.path, 60)) AS a_path, count(*) AS n,
+  max(e."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok') AS last_bkk
+FROM "GuardEvent" e WHERE e.action IN ('BLOCK', 'WOULD_BLOCK') AND e."createdAt" > now() - interval '7 days'
+GROUP BY 1 ORDER BY n DESC, last_bkk DESC LIMIT 40;
+\echo '36d. Shops that would have been hit: spared shop addresses, last 14 days (shop id, why, how often; address hidden)'
+SELECT e."tenantId", e.reason, count(*) AS n, max(left(e.path, 60)) AS a_path,
+  max(e."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok') AS last_bkk
+FROM "GuardEvent" e WHERE e.action = 'SPARED_SHOP' AND e."createdAt" > now() - interval '14 days' GROUP BY 1, 2 ORDER BY n DESC;
+\echo '36e. Would-be blocks that hit an address a shop used later (a shop that would have been locked out before it signed in) — should be none'
+SELECT g."tenantId", e.reason, count(*) AS n
+FROM "GuardEvent" e JOIN "GuardShopIp" g ON g.ip = e.ip
+WHERE e.action IN ('BLOCK', 'WOULD_BLOCK') AND e."createdAt" > now() - interval '14 days' GROUP BY 1, 2 ORDER BY n DESC;
+\echo '36f. Networks (/24) it would block, last 14 days'
+SELECT ip, action, until AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok' AS until_bkk FROM "GuardEvent"
+WHERE reason = 'NETWORK' AND "createdAt" > now() - interval '14 days' ORDER BY "createdAt" DESC LIMIT 20;
+\endif
+
 ROLLBACK;

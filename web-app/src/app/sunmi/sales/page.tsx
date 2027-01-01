@@ -34,6 +34,7 @@ import {
 } from '@/lib/printer'
 import { pushBackHandler } from '@/lib/back-stack'
 import { billLoss, lineLoss } from '@/lib/below-cost'
+import { ZeroCostNotice } from '@/components/pos/zero-cost-notice'
 import { nativeScan } from '@/lib/native-barcode-scanner'
 import { Platform } from '@/lib/platform'
 import { formatThaiMoney, apiErrorMessage } from '@/lib/utils'
@@ -296,6 +297,7 @@ function CartRow({
           ต่ำกว่าทุน (ทุน {formatThaiMoney(Number(product.costPrice))})
         </p>
       )}
+      {Number(product.price) > 0 && <ZeroCostNotice product={product} className="px-3 pb-1.5" />}
 
       {/* Per-item discount row */}
       <div className="flex items-center gap-2 px-3 pb-2.5">

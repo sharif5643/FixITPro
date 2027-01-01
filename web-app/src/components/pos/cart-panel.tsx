@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { useCartStore } from '@/store/cart.store'
 import { formatThaiMoney, cn } from '@/lib/utils'
 import { billLoss, lineLoss } from '@/lib/below-cost'
+import { ZeroCostNotice } from '@/components/pos/zero-cost-notice'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -185,6 +186,8 @@ export function CartPanel({
                       ต่ำกว่าทุน (ทุน {formatThaiMoney(Number(item.product.costPrice))})
                     </span>
                   )}
+
+                  {!isZeroPrice && <ZeroCostNotice product={item.product} />}
 
                   {isLowStock && (
                     <span className="inline-flex items-center gap-0.5 mt-1 text-[10px] text-amber-600 dark:text-amber-400 font-medium">

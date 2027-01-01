@@ -33,9 +33,6 @@ export default function FormalDocumentPrintPage() {
   })
 
   useEffect(() => {
-    const font = document.createElement('link')
-    font.rel = 'stylesheet'
-    font.href = 'https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap'
     const style = document.createElement('style')
     style.textContent = `
       @page { size: A4; margin: 0; }
@@ -45,8 +42,8 @@ export default function FormalDocumentPrintPage() {
         .formal-wrap { padding: 0 !important; gap: 0 !important; background: #fff !important; }
         .formal-page { box-shadow: none !important; break-after: page; }
       }`
-    document.head.append(font, style)
-    return () => { font.remove(); style.remove() }
+    document.head.append(style)
+    return () => { style.remove() }
   }, [])
 
   const copies: ('ต้นฉบับ' | 'สำเนา')[] = mode === 'both' ? ['ต้นฉบับ', 'สำเนา'] : mode === 'copy' ? ['สำเนา'] : ['ต้นฉบับ']

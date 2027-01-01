@@ -10,6 +10,7 @@ import { th } from 'date-fns/locale'
 import { Printer, X } from 'lucide-react'
 import api from '@/lib/api'
 import type { Repair, ShopSettings } from '@/types'
+import { sarabunFamily } from '@/lib/fonts'
 
 type PaperWidth = 'A5' | '80mm' | '58mm'
 
@@ -41,7 +42,7 @@ function ThermalCard({
   daysLeft: number; isExpired: boolean; wDesc: string
 }) {
   return (
-    <div style={{ fontFamily: "'Sarabun','Noto Sans Thai',sans-serif", fontSize: 12, lineHeight: 1.5, color: '#000', padding: '4px 0' }}>
+    <div style={{ fontFamily: sarabunFamily, fontSize: 12, lineHeight: 1.5, color: '#000', padding: '4px 0' }}>
       {/* Header */}
       <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: 6, marginBottom: 6 }}>
         <div style={{ fontSize: 11, letterSpacing: 2 }}>ใบรับประกัน</div>
@@ -137,7 +138,7 @@ function A5Card({
   return (
     <div
       className="mx-auto bg-white shadow-lg print:shadow-none"
-      style={{ maxWidth: 420, minHeight: 594, padding: '24px 28px', fontFamily: "'Sarabun','Noto Sans Thai',sans-serif" }}
+      style={{ maxWidth: 420, minHeight: 594, padding: '24px 28px', fontFamily: sarabunFamily }}
     >
       <div className="text-center border-b-2 border-slate-800 pb-3 mb-4">
         <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">ใบรับประกัน</p>

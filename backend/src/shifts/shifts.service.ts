@@ -23,6 +23,8 @@ import { OpsAccountingAdapter } from '../journal/ops-accounting.adapter';
 import { DeliveryFeeDto } from './dto/delivery-fee.dto';
 import { CashMovementDto } from './dto/cash-movement.dto';
 import { buildShiftLedger, staffMoneyOf } from './shift-ledger';
+import { LineMessagingService } from '../line-messaging/line-messaging.service';
+import { siteOrigin } from '../line-messaging/line-central';
 
 /** A hand-over waits a day for the person taking over */
 const HANDOVER_VALID_MS = 24 * 60 * 60 * 1000;
@@ -42,6 +44,7 @@ export class ShiftsService {
     @Optional() private expenses?: ExpensesService,
     @Optional() private ledger?: AccountingService,
     @Optional() private books?: OpsAccountingAdapter,
+    @Optional() private line?: LineMessagingService,
   ) {}
 
   /**
@@ -1174,7 +1177,7 @@ export class ShiftsService {
     const shifts = await this.prisma.shift.findMany({
       where: { isActive: true, openedAt: { lt: new Date(Date.now() - LONG_OPEN_SHIFT_MS) } },
       select: {
-        id: true, openedAt: true, branchId: true,
+        id: true, openedAt: true, branchId: true, branch: { select: { name: true } },
         user: { select: { name: true, tenantId: true, tenant: { select: { status: true } } } },
       },
     });
@@ -1203,6 +1206,29 @@ export class ShiftsService {
         tenantId,
         ...(x.branchId ? { branchId: x.branchId } : {}),
       });
+      await this.lineOwnersAboutLongShift(tenantId, x.user.name, x.branch?.name ?? null, hours);
+    }
+  }
+
+  /**
+   * The bell is only seen by someone already in the app; a shift forgotten over a holiday is not.
+   * Each owner who linked LINE also gets it in their chat (at most once a day per shift, with the
+   * bell alert above). Never stops the hourly job.
+   */
+  private async lineOwnersAboutLongShift(tenantId: string, userName: string, branchName: string | null, hours: number) {
+    if (!this.line) return;
+    try {
+      const owners = await this.prisma.user.findMany({
+        where: { tenantId, role: 'OWNER', isActive: true, lineChatId: { not: null } },
+        select: { lineChatId: true },
+      });
+      const days = hours >= 48 ? ` (${Math.floor(hours / 24)} วัน)` : '';
+      const text = `⏰ กะของ ${userName}${branchName ? ` สาขา ${branchName}` : ''} เปิดค้างมา ${hours} ชั่วโมง${days}\n`
+        + 'ถ้าจบวันแล้ว ให้นับเงินในลิ้นชักแล้วปิดกะ ยอดเงินสดจะได้ไม่ปนข้ามวัน\n'
+        + `ปิดกะแทนได้ที่ ${siteOrigin()}/shifts`;
+      for (const o of owners) await this.line.pushCentral(o.lineChatId!, text).catch(() => false);
+    } catch (e) {
+      this.logger.warn(`long shift LINE for ${tenantId} failed: ${(e as Error).message}`);
     }
   }
 

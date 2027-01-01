@@ -2,6 +2,7 @@
 
 import { forwardRef } from 'react'
 import { bahtText } from '@/lib/baht-text'
+import { sarabunFamily } from '@/lib/fonts'
 
 /** What the server stored when the document was issued (backend formal-documents.service.ts). */
 export interface FormalContent {
@@ -57,7 +58,7 @@ const BUYER_LABEL: Record<FormalContent['type'], string> = {
 }
 
 const C = {
-  page:  { width: 794, minHeight: 1123, padding: '40px 48px', background: '#fff', color: '#111', fontFamily: "'Sarabun', 'Noto Sans Thai', sans-serif", fontSize: 14, lineHeight: 1.5, boxSizing: 'border-box' as const },
+  page:  { width: 794, minHeight: 1123, padding: '40px 48px', background: '#fff', color: '#111', fontFamily: sarabunFamily, fontSize: 14, lineHeight: 1.5, boxSizing: 'border-box' as const },
   box:   { border: '1px solid #111', padding: '8px 12px', fontSize: 13.5 },
   th:    { border: '1px solid #111', background: '#eee', padding: 6, fontWeight: 600 as const },
   td:    { borderLeft: '1px solid #111', borderRight: '1px solid #111', padding: 6, verticalAlign: 'top' as const },
