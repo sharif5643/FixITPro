@@ -932,18 +932,14 @@ SELECT to_regclass('"WithholdingTax"') IS NOT NULL AS wht_table_exists,
     (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM "WithholdingTax" WHERE "cancelledAt" IS NULL', false, true, '')))[1]::text::int END AS wht_active;
 
 \echo '--- 36. FixIT Guard: is it watching, who would it block, would any shop be hit? (tables may not exist before the migration) ---'
-\echo '36a. Mode (no row = WATCH), shop addresses it knows (30 days), and when it last saw a shop'
-SELECT to_regclass('"GuardSetting"') IS NOT NULL AS guard_tables,
-  CASE WHEN to_regclass('"GuardSetting"') IS NOT NULL THEN
-    coalesce((xpath('/row/m/text()', query_to_xml('SELECT mode AS m FROM "GuardSetting" WHERE id = 1', false, true, '')))[1]::text, 'WATCH (no row)') END AS mode,
-  CASE WHEN to_regclass('"GuardShopIp"') IS NOT NULL THEN
-    (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM "GuardShopIp" WHERE "lastSeenAt" > now() - interval ''30 days''', false, true, '')))[1]::text::int END AS shop_ips_30d,
-  CASE WHEN to_regclass('"GuardShopIp"') IS NOT NULL THEN
-    (xpath('/row/c/text()', query_to_xml('SELECT count(DISTINCT "tenantId") AS c FROM "GuardShopIp" WHERE "lastSeenAt" > now() - interval ''30 days''', false, true, '')))[1]::text::int END AS shops_seen_30d,
-  CASE WHEN to_regclass('"GuardShopIp"') IS NOT NULL THEN
-    (xpath('/row/t/text()', query_to_xml('SELECT max("lastSeenAt") AS t FROM "GuardShopIp"', false, true, '')))[1]::text END AS last_shop_seen_utc;
 SELECT to_regclass('"GuardEvent"') IS NOT NULL AS has_guard \gset
 \if :has_guard
+\echo '36a. Mode (no row = WATCH), shop addresses it knows (30 days), and when it last saw a shop'
+SELECT coalesce((SELECT mode FROM "GuardSetting" WHERE id = 1), 'WATCH (no row)') AS mode,
+  (SELECT count(*) FROM "GuardShopIp" WHERE "lastSeenAt" > now() - interval '30 days') AS shop_ips_30d,
+  (SELECT count(DISTINCT "tenantId") FROM "GuardShopIp" WHERE "lastSeenAt" > now() - interval '30 days') AS shops_seen_30d,
+  (SELECT max("lastSeenAt") AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok' FROM "GuardShopIp") AS last_shop_seen_bkk,
+  (SELECT min("createdAt") AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok' FROM "GuardEvent") AS first_event_bkk;
 \echo '36b. Events per day and action, last 10 days (Bangkok)'
 SELECT ("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok')::date AS day, action, reason, count(*) AS n, count(DISTINCT ip) AS addresses
 FROM "GuardEvent" WHERE "createdAt" > now() - interval '10 days' GROUP BY 1, 2, 3 ORDER BY 1 DESC, 2, 3;
@@ -963,6 +959,8 @@ WHERE e.action IN ('BLOCK', 'WOULD_BLOCK') AND e."createdAt" > now() - interval 
 \echo '36f. Networks (/24) it would block, last 14 days'
 SELECT ip, action, until AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Bangkok' AS until_bkk FROM "GuardEvent"
 WHERE reason = 'NETWORK' AND "createdAt" > now() - interval '14 days' ORDER BY "createdAt" DESC LIMIT 20;
+\else
+\echo 'FixIT Guard tables are not there yet'
 \endif
 
 ROLLBACK;
