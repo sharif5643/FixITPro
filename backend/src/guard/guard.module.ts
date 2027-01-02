@@ -11,6 +11,6 @@ import { GuardMiddleware } from './guard.middleware';
 })
 export class GuardModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(GuardMiddleware).forRoutes({ path: '*', method: RequestMethod.ALL });
+    consumer.apply(GuardMiddleware).forRoutes({ path: '{*splat}', method: RequestMethod.ALL });
   }
 }

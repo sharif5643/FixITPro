@@ -18,7 +18,8 @@ import { AuthThrottlerGuard } from '../common/guards/auth-throttler.guard';
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: configService.get<string>('JWT_EXPIRES_IN', '7d'),
+          // jsonwebtoken's StringValue type: '7d', '8h', '30m' …
+          expiresIn: configService.get<string>('JWT_EXPIRES_IN', '7d') as `${number}${'s' | 'm' | 'h' | 'd'}`,
         },
       }),
       inject: [ConfigService],

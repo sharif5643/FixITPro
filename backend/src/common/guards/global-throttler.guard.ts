@@ -1,5 +1,5 @@
-import { Injectable, ExecutionContext } from '@nestjs/common';
-import { ThrottlerGuard, ThrottlerOptions, ThrottlerGetTrackerFunction, ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
+import { Injectable } from '@nestjs/common';
+import { ThrottlerGuard, ThrottlerRequest } from '@nestjs/throttler';
 
 /**
  * RC2-002: Global rate-limit guard registered as APP_GUARD.
@@ -13,15 +13,8 @@ import { ThrottlerGuard, ThrottlerOptions, ThrottlerGetTrackerFunction, Throttle
  */
 @Injectable()
 export class GlobalThrottlerGuard extends ThrottlerGuard {
-  protected override async handleRequest(
-    context: ExecutionContext,
-    limit: number,
-    ttl: number,
-    throttler: ThrottlerOptions,
-    getTracker: ThrottlerGetTrackerFunction,
-    generateKey: ThrottlerGenerateKeyFunction,
-  ): Promise<boolean> {
-    if ((throttler as any).name !== 'default') return true;
-    return super.handleRequest(context, limit, ttl, throttler, getTracker, generateKey);
+  protected override async handleRequest(requestProps: ThrottlerRequest): Promise<boolean> {
+    if (requestProps.throttler.name !== 'default') return true;
+    return super.handleRequest(requestProps);
   }
 }

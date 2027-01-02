@@ -10,6 +10,9 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import * as request from 'supertest';
+import { mkdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
+import { uploadsBaseDir } from '../src/common/storage-paths';
 import { createTestApp } from './helpers/app.helper';
 import { loginAs, authGet, authPost } from './helpers/auth.helper';
 import { CREDS, IDS, seedTestData, testPrisma } from './helpers/seed.helper';
@@ -103,6 +106,17 @@ describe('Audit fixes round 2 (e2e)', () => {
   it('R2-05: a file path that walks into another shop\'s folder is refused', async () => {
     const res = await http().get(`/api/v1/files/${IDS.tenantB}/%2e%2e/${IDS.tenantA}/slips/x.jpg`).set('Cookie', ownerB);
     expect(res.status).toBe(403);
+  });
+
+  it('R2-05b: a shop still gets its own file from a nested path', async () => {
+    const dir = join(uploadsBaseDir, IDS.tenantB, 'slips', 'nested');
+    mkdirSync(dir, { recursive: true });
+    const png = Buffer.from('89504e470d0a1a0a', 'hex');
+    writeFileSync(join(dir, `r2-${run}.png`), png);
+    const res = await http().get(`/api/v1/files/${IDS.tenantB}/slips/nested/r2-${run}.png`).set('Cookie', ownerB);
+    expect(res.status).toBe(200);
+    expect(Buffer.compare(res.body as Buffer, png)).toBe(0);
+    await http().get(`/api/v1/files/${IDS.tenantB}/slips/nested/r2-${run}.png`).set('Cookie', ownerA).expect(403);
   });
 
   it('R2-06: a sale with another shop\'s customer is refused', async () => {

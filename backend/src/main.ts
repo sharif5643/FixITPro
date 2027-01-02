@@ -79,6 +79,8 @@ async function bootstrap() {
   // the proxy for all users, so rate limits (login 10/15 min, 300 req/min) are shared by everyone.
   // TRUST_PROXY = number of proxy hops in front of the backend (default 1; 0 disables).
   app.set('trust proxy', parseInt(process.env.TRUST_PROXY ?? '1', 10));
+  // Express 5 parses ?a[b]=1 as a plain key unless the 'extended' (qs) parser is chosen; keep the Express 4 behaviour.
+  app.set('query parser', 'extended');
 
   // CHB-09 / BLK-1: security headers on every response, including direct LAN
   // access from the SUNMI APK that bypasses Nginx.
