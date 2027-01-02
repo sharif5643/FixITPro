@@ -41,8 +41,10 @@ export class FilesController {
   // inside uploadsBase. Extension whitelist ensures only images are served.
   // Phase 9: tenant-scoped paths enforce isolation — a user can only access
   // files under their own tenantId directory (or legacy shared paths).
-  @Get('*')
-  serveFile(@Param('0') filePath: string, @Req() req: Request, @Res() res: Response) {
+  @Get('*filePath')
+  serveFile(@Param('filePath') filePathParam: string | string[], @Req() req: Request, @Res() res: Response) {
+    // Express 5 gives a named wildcard as an array of decoded path segments
+    const filePath = Array.isArray(filePathParam) ? filePathParam.join('/') : filePathParam;
     // Strip any leading slashes to prevent path.join treating it as absolute
     const relative = (filePath ?? '').replace(/^[/\\]+/, '');
 
