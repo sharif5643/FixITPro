@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup SSH
         run: |
@@ -330,7 +330,7 @@ jobs:
           echo "Encrypted copy of $name ($(du -h "offsite/$name.enc" | cut -f1)) checked: decrypts to the same file. Key: $src"
 
       - name: Keep the encrypted copy (7 days)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: db-${{ steps.offsite.outputs.name }}
           path: offsite/
@@ -374,7 +374,7 @@ jobs:
 
       - name: Keep the encrypted file copy (7 days)
         if: ${{ steps.offsite_files.outputs.name != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: files-${{ steps.offsite_files.outputs.name }}
           path: offsite-files/
