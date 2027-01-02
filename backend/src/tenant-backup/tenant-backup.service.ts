@@ -9,7 +9,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as fsPromises from 'fs/promises';
 import * as crypto from 'crypto';
-// tar is available as a transitive dep (v6.2.1)
+// tar is a direct dependency (package.json)
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tar = require('tar');
 
