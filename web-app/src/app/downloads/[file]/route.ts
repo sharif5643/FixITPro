@@ -21,8 +21,8 @@ const TYPES: Record<string, string> = {
   bat:  'application/octet-stream',
 }
 
-export async function GET(_req: Request, { params }: { params: { file: string } }) {
-  const name = params.file
+export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
+  const name = (await params).file
   const ext = name.split('.').pop()?.toLowerCase() ?? ''
   if (!NAME.test(name) || name.includes('..') || !TYPES[ext]) {
     return new Response('Not found', { status: 404 })

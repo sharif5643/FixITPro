@@ -803,7 +803,7 @@ function centerInPreview(html: string): string {
 function HtmlPreview({ html, url, iframeRef }: {
   html?:      string
   url?:       string
-  iframeRef?: React.RefObject<HTMLIFrameElement>
+  iframeRef?: React.RefObject<HTMLIFrameElement | null>
 }) {
   return (
     <div className="flex-1 bg-slate-100 overflow-auto">

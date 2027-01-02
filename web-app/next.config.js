@@ -1,18 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // The repo root has its own package-lock.json; keep Next on this folder (as in the Docker build).
+  outputFileTracingRoot: __dirname,
+  turbopack: { root: __dirname },
 
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
 
   compress: true,
 
-  // Skip ESLint during Docker/CI builds — lint runs separately in dev
-  eslint: { ignoreDuringBuilds: true },
-
   // The app does not use next/image. Turning the optimizer off makes /_next/image return 404
-  // before any processing, which closes the image-optimizer advisories on Next 14 (incl. the
-  // critical AVIF remote-code-execution one) until the Next 15 upgrade.
+  // before any processing, which keeps the image-optimizer attack surface closed.
   images: {
     unoptimized: true,
     remotePatterns: [],
