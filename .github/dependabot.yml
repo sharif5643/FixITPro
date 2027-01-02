@@ -1,0 +1,31 @@
+# Weekly dependency updates. Minor and patch updates are grouped into one PR per folder;
+# major versions come as their own PRs so they can be tested one at a time.
+# Nothing merges by itself: every PR still needs CI green and a manual merge (merging to main deploys).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /backend
+    schedule: { interval: weekly, day: monday, time: "03:00", timezone: Asia/Bangkok }
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /web-app
+    schedule: { interval: weekly, day: monday, time: "03:00", timezone: Asia/Bangkok }
+    open-pull-requests-limit: 5
+    groups:
+      web-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions-all:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/backend, /web-app]
+    schedule: { interval: monthly }
