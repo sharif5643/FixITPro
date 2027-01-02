@@ -23,7 +23,7 @@ interface CartPanelProps {
   selectedProductId?: string | null
   onSelectRow?: (productId: string) => void
   showPaymentPanel?: boolean  // false = hide checkout section (used in 3-col desktop layout)
-  discountRef?: React.RefObject<HTMLInputElement>
+  discountRef?: React.RefObject<HTMLInputElement | null>
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────

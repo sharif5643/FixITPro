@@ -136,7 +136,7 @@ function StepCustomer({ register, errors, setValue, watch }: { register: any; er
     const id = watch('customerId')
     return id ? ({ id, name: watch('customerName') ?? '', phone: watch('customerPhone') || undefined } as Customer) : null
   })
-  const searchTimer                = useRef<ReturnType<typeof setTimeout>>()
+  const searchTimer                = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   async function doSearch(q: string) {
     const trimmed = q.trim()

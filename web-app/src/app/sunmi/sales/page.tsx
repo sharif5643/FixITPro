@@ -711,7 +711,7 @@ export default function SunmiSalesPage() {
   const [notFoundCode, setNotFoundCode]   = useState<string | null>(null)
   // Picking from the product tiles while the cart already has items
   const [browsing, setBrowsing]           = useState(false)
-  const nameTimer                         = useRef<NodeJS.Timeout>()
+  const nameTimer                         = useRef<NodeJS.Timeout>(undefined)
 
   // Cart discount
   const [discountInput, setDiscountInput] = useState('')
